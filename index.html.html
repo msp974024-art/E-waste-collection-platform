@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoCycle | E-Waste Collection Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- Navbar -->
+  <nav class="bg-emerald-900 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl">♻️</span>
+        <span class="font-bold text-xl tracking-tight">EcoCycle</span>
+        <span class="text-xs bg-emerald-700 text-emerald-100 px-2 py-0.5 rounded-full">MERN MVP</span>
+      </div>
+      <div class="space-x-6 text-sm font-medium hidden md:flex">
+        <a href="#impact" class="hover:text-emerald-300 transition">Environmental Impact</a>
+        <a href="#schedule" class="hover:text-emerald-300 transition">Schedule Pickup</a>
+        <a href="#tracker" class="hover:text-emerald-300 transition">Live Requests</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="bg-gradient-to-br from-emerald-800 to-teal-900 text-white py-14 px-4">
+    <div class="max-w-4xl mx-auto text-center">
+      <h1 class="text-3xl md:text-5xl font-extrabold mb-4 leading-tight">
+        Turn Old Electronics Into a Cleaner Planet
+      </h1>
+      <p class="text-emerald-100 text-lg mb-8 max-w-2xl mx-auto">
+        Prevent toxic lead and mercury from entering landfills. Schedule a certified doorstep e-waste pickup, earn instant value, and track your carbon savings.
+      </p>
+      <a href="#schedule" class="bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-bold px-6 py-3 rounded-lg shadow-lg transition">
+        Book Free Doorstep Pickup
+      </a>
+    </div>
+  </header>
+
+  <!-- Live Environmental Impact Metrics -->
+  <section id="impact" class="max-w-6xl mx-auto px-4 -mt-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white p-6 rounded-xl shadow-md border-b-4 border-emerald-500">
+        <p class="text-sm text-slate-500 font-semibold uppercase">CO₂ Emissions Prevented</p>
+        <p class="text-3xl font-extrabold text-emerald-700 mt-1"><span id="stat-co2">1,420</span> kg</p>
+        <p class="text-xs text-slate-400 mt-2">Equivalent to planting ~65 mature trees</p>
+      </div>
+      <div class="bg-white p-6 rounded-xl shadow-md border-b-4 border-teal-500">
+        <p class="text-sm text-slate-500 font-semibold uppercase">Toxic Heavy Metals Diverted</p>
+        <p class="text-3xl font-extrabold text-teal-700 mt-1"><span id="stat-toxins">84.5</span> kg</p>
+        <p class="text-xs text-slate-400 mt-2">Lead, cadmium & mercury kept out of soil</p>
+      </div>
+      <div class="bg-white p-6 rounded-xl shadow-md border-b-4 border-amber-500">
+        <p class="text-sm text-slate-500 font-semibold uppercase">Devices Safely Recycled</p>
+        <p class="text-3xl font-extrabold text-amber-600 mt-1"><span id="stat-devices">312</span></p>
+        <p class="text-xs text-slate-400 mt-2">100% routed to certified recyclers</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content: Pickup Form + Live MongoDB Queue Simulation -->
+  <main class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Left Column: Pickup Request Form (Maps to POST /api/pickups) -->
+    <section id="schedule" class="lg:col-span-7 bg-white p-6 md:p-8 rounded-xl shadow-md border border-slate-200">
+      <h2 class="text-2xl font-bold text-slate-800 mb-2">Schedule E-Waste Pickup</h2>
+      <p class="text-sm text-slate-500 mb-6">Fill in your device details to get an instant environmental impact and payout estimate.</p>
+
+      <form id="pickupForm" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+            <input type="text" id="userName" required placeholder="e.g.,Praveen kumar.MS"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
+            <input type="tel" id="userPhone" required placeholder="e.g., +91 98765 43210"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Pickup Address</label>
+          <input type="text" id="pickupAddress" required placeholder="Street, Area, City, PIN Code"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Device Category</label>
+            <select id="deviceType" onchange="calculateEstimate()"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="laptop" data-co2="35" data-val="800">Laptop / PC</option>
+              <option value="smartphone" data-co2="12" data-val="300">Smartphone / Tablet</option>
+              <option value="appliance" data-co2="50" data-val="600">Home Appliance (TV/Fridge)</option>
+              <option value="peripherals" data-co2="5" data-val="100">Cables / Chargers / Misc</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Condition</label>
+            <select id="deviceCondition" onchange="calculateEstimate()"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="working" data-mult="1.5">Working (Refurbishable)</option>
+              <option value="damaged" data-mult="1.0">Damaged / Broken Screen</option>
+              <option value="dead" data-mult="0.5">Dead / Scrap Only</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Quantity</label>
+            <input type="number" id="quantity" value="1" min="1" max="50" onchange="calculateEstimate()" onkeyup="calculateEstimate()"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Preferred Pickup Date</label>
+          <input type="date" id="pickupDate" required
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <!-- Live Estimate Preview Box -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 flex justify-between items-center">
+          <div>
+            <p class="text-xs font-semibold text-emerald-800 uppercase">Estimated Environmental Impact</p>
+            <p class="text-sm text-emerald-700">Saves approx. <strong id="est-co2">52.5 kg</strong> of CO₂ emissions</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs font-semibold text-emerald-800 uppercase">Est. Reward</p>
+            <p class="text-xl font-bold text-emerald-700">₹<span id="est-payout">1200</span></p>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg shadow transition">
+          Confirm Pickup Request
+        </button>
+      </form>
+    </section>
+
+    <!-- Right Column: Simulated MongoDB Collection Feed -->
+    <section id="tracker" class="lg:col-span-5 space-y-4">
+      <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold text-slate-800">Recent Pickup Requests</h3>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-mono">GET /api/pickups</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">
+          Live preview of records ready to be stored in your MongoDB database.
+        </p>
+
+        <div id="requestsList" class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+          <!-- Initial Sample Item -->
+          <div class="p-4 rounded-lg border border-slate-200 bg-slate-50">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-100 text-amber-800">Scheduled</span>
+                <h4 class="font-bold text-slate-800 mt-1">2x Laptop / PC (Damaged)</h4>
+                <p class="text-xs text-slate-500">Anna Nagar, Madurai • Diverts 70 kg CO₂</p>
+              </div>
+              <span class="font-bold text-emerald-700 text-sm">₹1,600</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Wipe Assurance Notice -->
+      <div class="bg-slate-800 text-slate-200 p-5 rounded-xl text-sm">
+        <h4 class="font-bold text-white flex items-center gap-2 mb-1">
+          <span>🔒</span> Certified Data Destruction
+        </h4>
+        <p class="text-slate-300 text-xs leading-relaxed">
+          All storage devices undergo NIST 800-88 compliant data wiping upon facility intake before refurbishment or material dismantling.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-center py-6 text-sm">
+    <p>EcoCycle E-Waste Collection Platform • Built for Sustainable Resource Recovery</p>
+  </footer>
+
+  <!-- Client-Side Logic (Ready to migrate into React useState / Axios calls) -->
+  <script>
+    // Set default date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('pickupDate').valueAsDate = tomorrow;
+
+    // Live calculation of CO2 savings and payout
+    function calculateEstimate() {
+      const deviceSelect = document.getElementById('deviceType');
+      const conditionSelect = document.getElementById('deviceCondition');
+      const qty = parseInt(document.getElementById('quantity').value) || 1;
+
+      const baseCo2 = parseFloat(deviceSelect.options[deviceSelect.selectedIndex].dataset.co2);
+      const baseVal = parseFloat(deviceSelect.options[deviceSelect.selectedIndex].dataset.val);
+      const mult = parseFloat(conditionSelect.options[conditionSelect.selectedIndex].dataset.mult);
+
+      const totalCo2 = (baseCo2 * qty).toFixed(1);
+      const totalPayout = Math.round(baseVal * mult * qty);
+
+      document.getElementById('est-co2').innerText = `${totalCo2} kg`;
+      document.getElementById('est-payout').innerText = totalPayout;
+
+      return { totalCo2: parseFloat(totalCo2), totalPayout };
+    }
+
+    // Handle Form Submission (Replace body with fetch('/api/pickups', { method: 'POST', ... }) in MERN)
+    document.getElementById('pickupForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const { totalCo2, totalPayout } = calculateEstimate();
+      const deviceSelect = document.getElementById('deviceType');
+      const conditionSelect = document.getElementById('deviceCondition');
+
+      const payload = {
+        userName: document.getElementById('userName').value,
+        userPhone: document.getElementById('userPhone').value,
+        pickupAddress: document.getElementById('pickupAddress').value,
+        deviceLabel: deviceSelect.options[deviceSelect.selectedIndex].text,
+        conditionLabel: conditionSelect.options[conditionSelect.selectedIndex].text.split(' ')[0],
+        quantity: parseInt(document.getElementById('quantity').value),
+        pickupDate: document.getElementById('pickupDate').value,
+        co2SavedKg: totalCo2,
+        estimatedPayout: totalPayout,
+        status: 'Scheduled'
+      };
+
+      // Update Top Dashboard Counters
+      const currentCo2 = parseFloat(document.getElementById('stat-co2').innerText.replace(',', ''));
+      const currentToxins = parseFloat(document.getElementById('stat-toxins').innerText);
+      const currentDevices = parseInt(document.getElementById('stat-devices').innerText);
+
+      document.getElementById('stat-co2').innerText = (currentCo2 + payload.co2SavedKg).toLocaleString();
+      document.getElementById('stat-toxins').innerText = (currentToxins + (payload.quantity * 0.4)).toFixed(1);
+      document.getElementById('stat-devices').innerText = currentDevices + payload.quantity;
+
+      // Render New Request Card in Queue
+      const card = document.createElement('div');
+      card.className = 'p-4 rounded-lg border border-emerald-200 bg-emerald-50/50 transition';
+      card.innerHTML = `
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${payload.status}</span>
+            <h4 class="font-bold text-slate-800 mt-1">${payload.quantity}x ${payload.deviceLabel} (${payload.conditionLabel})</h4>
+            <p class="text-xs text-slate-500">${payload.pickupAddress} • Diverts ${payload.co2SavedKg} kg CO₂</p>
+            <p class="text-xs text-slate-400 mt-1">Scheduled for: ${payload.pickupDate} (${payload.userName})</p>
+          </div>
+          <span class="font-bold text-emerald-700 text-sm">₹${payload.estimatedPayout.toLocaleString()}</span>
+        </div>
+      `;
+
+      document.getElementById('requestsList').prepend(card);
+      this.reset();
+      document.getElementById('pickupDate').valueAsDate = tomorrow;
+      calculateEstimate();
+    });
+
+    // Initialize default estimate on page load
+    calculateEstimate();
+  </script>
+</body>
+</html>
